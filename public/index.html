@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Record</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="app">
+    <!-- 헤더 -->
+    <header class="header">
+      <h1 class="header__title">My Record</h1>
+    </header>
+
+    <!-- 메인 컨텐츠 영역 -->
+    <main class="content">
+      <!-- 일기 탭 -->
+      <section class="tab-panel tab-panel--active" id="panel-diary">
+        <!-- 목록 화면 -->
+        <div class="diary-list-view">
+          <div class="diary-search">
+            <input type="text" class="diary-search__input" placeholder="일기 검색..." id="diary-search-input">
+          </div>
+          <div class="diary-list" id="diary-list"></div>
+          <div class="tab-panel__empty" id="diary-empty">
+            <p>아직 작성된 일기가 없습니다.</p>
+          </div>
+        </div>
+        <!-- 상세 보기 화면 -->
+        <div class="diary-detail" id="diary-detail" style="display:none;">
+          <div class="diary-detail__header">
+            <button class="back-btn" id="diary-back-btn">&larr; 뒤로</button>
+            <div class="diary-detail__actions">
+              <button class="edit-btn" id="diary-edit-btn">수정</button>
+              <button class="delete-btn" id="diary-delete-btn">삭제</button>
+            </div>
+          </div>
+          <p class="diary-detail__date" id="diary-detail-date"></p>
+          <h2 class="diary-detail__title" id="diary-detail-title"></h2>
+          <img class="diary-detail__image" id="diary-detail-image" style="display:none;" alt="일기 사진">
+          <div class="diary-detail__content" id="diary-detail-content"></div>
+        </div>
+      </section>
+
+      <!-- 순간 기록 탭 -->
+      <section class="tab-panel" id="panel-moment">
+        <div class="moment-list-view">
+          <div class="moment-search">
+            <input type="text" class="moment-search__input" placeholder="순간 검색..." id="moment-search-input">
+          </div>
+          <div class="moment-grid" id="moment-list"></div>
+          <div class="tab-panel__empty" id="moment-empty">
+            <p>아직 기록된 순간이 없습니다.</p>
+          </div>
+        </div>
+        <!-- 상세 보기 -->
+        <div class="moment-detail" id="moment-detail" style="display:none;">
+          <div class="moment-detail__header">
+            <button class="back-btn" id="moment-back-btn">&larr; 뒤로</button>
+            <div class="moment-detail__actions">
+              <button class="edit-btn" id="moment-edit-btn">수정</button>
+              <button class="delete-btn" id="moment-delete-btn">삭제</button>
+            </div>
+          </div>
+          <img class="moment-detail__image" id="moment-detail-image" alt="순간 사진">
+          <p class="moment-detail__date" id="moment-detail-date"></p>
+          <div class="moment-detail__content" id="moment-detail-content"></div>
+        </div>
+      </section>
+
+      <!-- 아이디어 탭 -->
+      <section class="tab-panel" id="panel-idea">
+        <div class="idea-list-view">
+          <div class="idea-search">
+            <input type="text" class="idea-search__input" placeholder="아이디어 검색..." id="idea-search-input">
+          </div>
+          <div class="idea-list" id="idea-list"></div>
+          <div class="tab-panel__empty" id="idea-empty">
+            <p>아직 작성된 아이디어가 없습니다.</p>
+          </div>
+        </div>
+        <!-- 상세 보기 -->
+        <div class="idea-detail" id="idea-detail" style="display:none;">
+          <div class="idea-detail__header">
+            <button class="back-btn" id="idea-back-btn">&larr; 뒤로</button>
+            <div class="idea-detail__actions">
+              <button class="edit-btn" id="idea-edit-btn">수정</button>
+              <button class="delete-btn" id="idea-delete-btn">삭제</button>
+            </div>
+          </div>
+          <p class="idea-detail__date" id="idea-detail-date"></p>
+          <h2 class="idea-detail__title" id="idea-detail-title"></h2>
+          <img class="idea-detail__image" id="idea-detail-image" style="display:none;" alt="아이디어 사진">
+          <div class="idea-detail__content" id="idea-detail-content"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 플로팅 작성 버튼 -->
+    <button class="fab" id="btn-create" aria-label="새 기록 작성">+</button>
+
+    <!-- 하단 탭 바 -->
+    <nav class="tab-bar">
+      <button class="tab-bar__item tab-bar__item--active" data-tab="diary">
+        <span class="tab-bar__icon">&#128214;</span>
+        <span class="tab-bar__label">일기</span>
+      </button>
+      <button class="tab-bar__item" data-tab="moment">
+        <span class="tab-bar__icon">&#128247;</span>
+        <span class="tab-bar__label">순간</span>
+      </button>
+      <button class="tab-bar__item" data-tab="idea">
+        <span class="tab-bar__icon">&#128161;</span>
+        <span class="tab-bar__label">아이디어</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 작성/수정 모달 -->
+  <div class="modal-overlay" id="diary-modal-overlay" style="display:none;">
+    <div class="modal">
+      <div class="modal__header">
+        <h2 class="modal__title" id="diary-modal-title">일기 쓰기</h2>
+        <button class="modal__close" id="diary-modal-close">&times;</button>
+      </div>
+      <div class="modal__body">
+        <div class="form-group">
+          <label for="diary-form-date">날짜</label>
+          <input type="date" id="diary-form-date" class="form-input">
+        </div>
+        <div class="form-group">
+          <label for="diary-form-title">제목</label>
+          <input type="text" id="diary-form-title" class="form-input" placeholder="제목을 입력하세요">
+        </div>
+        <div class="form-group">
+          <label for="diary-form-content">내용</label>
+          <textarea id="diary-form-content" class="form-textarea" rows="8" placeholder="오늘 하루를 기록하세요"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="diary-form-image">사진 (선택)</label>
+          <input type="file" id="diary-form-image" class="form-input-file" accept="image/*">
+          <div class="image-preview" id="diary-image-preview" style="display:none;">
+            <img class="image-preview__img" id="diary-preview-img" alt="미리보기">
+            <button class="image-preview__remove" id="diary-preview-remove">&times;</button>
+          </div>
+        </div>
+        <p class="form-error" id="diary-form-error"></p>
+      </div>
+      <div class="modal__footer">
+        <button class="btn-save" id="diary-form-submit">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 순간 기록 작성/수정 모달 -->
+  <div class="modal-overlay" id="moment-modal-overlay" style="display:none;">
+    <div class="modal">
+      <div class="modal__header">
+        <h2 class="modal__title" id="moment-modal-title">순간 기록하기</h2>
+        <button class="modal__close" id="moment-modal-close">&times;</button>
+      </div>
+      <div class="modal__body">
+        <div class="form-group">
+          <label for="moment-form-image">사진 (선택)</label>
+          <input type="file" id="moment-form-image" class="form-input-file" accept="image/*">
+          <div class="image-preview" id="moment-image-preview" style="display:none;">
+            <img class="image-preview__img" id="moment-preview-img" alt="미리보기">
+            <button class="image-preview__remove" id="moment-preview-remove">&times;</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="moment-form-content">내용</label>
+          <textarea id="moment-form-content" class="form-textarea" rows="4" placeholder="이 순간을 기록하세요"></textarea>
+        </div>
+        <p class="form-error" id="moment-form-error"></p>
+      </div>
+      <div class="modal__footer">
+        <button class="btn-save" id="moment-form-submit">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 아이디어 작성/수정 모달 -->
+  <div class="modal-overlay" id="idea-modal-overlay" style="display:none;">
+    <div class="modal">
+      <div class="modal__header">
+        <h2 class="modal__title" id="idea-modal-title">아이디어 작성</h2>
+        <button class="modal__close" id="idea-modal-close">&times;</button>
+      </div>
+      <div class="modal__body">
+        <div class="form-group">
+          <label for="idea-form-title">제목</label>
+          <input type="text" id="idea-form-title" class="form-input" placeholder="아이디어 제목">
+        </div>
+        <div class="form-group">
+          <label for="idea-form-content">내용</label>
+          <textarea id="idea-form-content" class="form-textarea" rows="8" placeholder="아이디어를 자유롭게 적어보세요"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="idea-form-image">사진 (선택)</label>
+          <input type="file" id="idea-form-image" class="form-input-file" accept="image/*">
+          <div class="image-preview" id="idea-image-preview" style="display:none;">
+            <img class="image-preview__img" id="idea-preview-img" alt="미리보기">
+            <button class="image-preview__remove" id="idea-preview-remove">&times;</button>
+          </div>
+        </div>
+        <p class="form-error" id="idea-form-error"></p>
+      </div>
+      <div class="modal__footer">
+        <button class="btn-save" id="idea-form-submit">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 삭제 확인 다이얼로그 -->
+  <div class="modal-overlay" id="confirm-overlay" style="display:none;">
+    <div class="confirm-dialog">
+      <p>정말 삭제하시겠습니까?</p>
+      <div class="confirm-dialog__actions">
+        <button class="btn-cancel" id="confirm-cancel">취소</button>
+        <button class="btn-confirm-delete" id="confirm-delete">삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div class="toast" id="toast"></div>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/diary.js"></script>
+  <script src="/js/moment.js"></script>
+  <script src="/js/idea.js"></script>
+</body>
+</html>
