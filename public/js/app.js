@@ -69,11 +69,35 @@ function switchTab(tabName) {
 }
 
 /**
+ * 앱 화면을 닫고 랜딩 페이지로 돌아간다.
+ */
+function showLanding() {
+  const landing = document.getElementById('landing');
+  const app = document.getElementById('app');
+
+  app.classList.add('app--exit');
+
+  setTimeout(() => {
+    app.classList.add('app--hidden');
+    app.classList.remove('app--exit', 'app--enter');
+    landing.style.display = '';
+    landing.classList.remove('landing--exit');
+    landing.classList.add('landing--enter');
+  }, 250);
+}
+
+/**
  * 이벤트 리스너를 초기화한다.
  */
 function initEventListeners() {
+  // 홈 버튼 클릭 이벤트
+  const homeBtn = document.getElementById('btn-home');
+  if (homeBtn) {
+    homeBtn.addEventListener('click', showLanding);
+  }
+
   // 탭 바 클릭 이벤트
-  const tabItems = document.querySelectorAll('.tab-bar__item');
+  const tabItems = document.querySelectorAll('.tab-bar__item[data-tab]');
   tabItems.forEach((item) => {
     item.addEventListener('click', () => {
       const tabName = item.dataset.tab;
@@ -96,8 +120,46 @@ function initEventListeners() {
   }
 }
 
+/**
+ * 랜딩 페이지에 오늘 날짜를 표시하고 카드 클릭 이벤트를 초기화한다.
+ */
+function initLanding() {
+  const dateEl = document.getElementById('landing-date');
+  const now = new Date();
+  const days = ['일', '월', '화', '수', '목', '금', '토'];
+  const y = now.getFullYear();
+  const m = now.getMonth() + 1;
+  const d = now.getDate();
+  const day = days[now.getDay()];
+  dateEl.textContent = `${y}년 ${m}월 ${d}일 ${day}요일`;
+
+  document.querySelectorAll('.landing-card[data-tab]').forEach((card) => {
+    card.addEventListener('click', () => {
+      showApp(card.dataset.tab);
+    });
+  });
+}
+
+/**
+ * 랜딩 페이지를 닫고 앱 화면으로 전환한다.
+ * @param {string} tabName - 이동할 탭 이름
+ */
+function showApp(tabName) {
+  const landing = document.getElementById('landing');
+  const app = document.getElementById('app');
+
+  landing.classList.add('landing--exit');
+
+  setTimeout(() => {
+    landing.style.display = 'none';
+    app.classList.remove('app--hidden');
+    app.classList.add('app--enter');
+    switchTab(tabName);
+  }, 250);
+}
+
 // DOM 로드 완료 시 초기화
 document.addEventListener('DOMContentLoaded', () => {
   initEventListeners();
-  loadDiaryList();
+  initLanding();
 });
